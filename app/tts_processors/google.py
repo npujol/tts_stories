@@ -21,11 +21,13 @@ class GoogleTTS(Base):
     def _make_tts(self, text: str, path: Path):
         time.sleep(2)
         attempts = 5
-        while attempts:
+        for attempt in range(attempts):
             try:
                 tts = gTTS(text, lang=self.story.language)  # type: ignore
                 tts.save(str(path))  # type: ignore
+                return
             except Exception as e:
                 logger.warning(f"Error creating TTS audio: {e}")
-                time.sleep(3)
-                attempts -= 1
+                if attempt == attempts - 1:
+                    raise
+                time.sleep(3 * 2**attempt)
